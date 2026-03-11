@@ -1,0 +1,21 @@
+# Azure CLI cost query examples (read-only)
+# Replace SUBSCRIPTION_ID; optional RESOURCE_GROUP for RG scope.
+
+SUBSCRIPTION_ID="${SUBSCRIPTION_ID:-}"
+RESOURCE_GROUP="${RESOURCE_GROUP:-}"
+START_DATE=$(date -u -d "30 days ago" +%Y-%m-%dT00:00:00Z 2>/dev/null || date -u -v-30d +%Y-%m-%dT00:00:00Z)
+END_DATE=$(date -u +%Y-%m-%dT23:59:59Z)
+
+if [ -z "$SUBSCRIPTION_ID" ]; then
+  echo "Set SUBSCRIPTION_ID"
+  exit 1
+fi
+
+# Subscription-level cost
+az consumption usage list --start-date "$START_DATE" --end-date "$END_DATE" --output table
+
+# Cost by tag (example: env=prod) via REST or cost management query
+# az rest --method post --url "https://management.azure.com/subscriptions/$SUBSCRIPTION_ID/providers/Microsoft.CostManagement/query?api-version=2023-11-01" \
+#   --body "{\"type\":\"ActualCost\",\"timeframe\":\"Custom\",\"timePeriod\":{\"from\":\"$START_DATE\",\"to\":\"$END_DATE\"},\"dataset\":{\"granularity\":\"Daily\",\"filter\":{\"tags\":{\"name\":\"env\",\"operator\":\"In\",\"values\":[\"prod\"]}}}}"
+
+echo "Adjust START_DATE/END_DATE and scope as needed."

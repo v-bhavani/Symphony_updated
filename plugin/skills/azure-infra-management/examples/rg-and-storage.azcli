@@ -1,0 +1,26 @@
+# Preferred pattern: create RG and storage via Azure CLI
+# Use for one-off setups or when MCP deploy_bicep is not used.
+# Replace SUBSCRIPTION_ID, RG_NAME, LOCATION, BASE_NAME.
+
+set -e
+SUBSCRIPTION_ID="${SUBSCRIPTION_ID:-}"
+RG_NAME="${RG_NAME:-rg-myapp}"
+LOCATION="${LOCATION:-eastus}"
+BASE_NAME="${BASE_NAME:-myapp}"
+
+if [ -z "$SUBSCRIPTION_ID" ]; then
+  echo "Set SUBSCRIPTION_ID"
+  exit 1
+fi
+
+az account set --subscription "$SUBSCRIPTION_ID"
+az group create --name "$RG_NAME" --location "$LOCATION" --output table
+
+# Deploy Bicep (if main.bicep is in current dir)
+# az deployment group create --resource-group "$RG_NAME" --template-file main.bicep --parameters baseName="$BASE_NAME"
+
+# Or create storage account directly:
+# STORAGE_NAME="st${BASE_NAME}$(echo -n "$RG_NAME" | sha256sum | head -c 8)"
+# az storage account create --resource-group "$RG_NAME" --name "$STORAGE_NAME" --location "$LOCATION" --sku Standard_LRS --output table
+
+echo "Resource group $RG_NAME ready in $LOCATION"

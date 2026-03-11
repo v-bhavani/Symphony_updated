@@ -1,0 +1,25 @@
+# List policy assignments and definitions (read-only)
+# Replace SUBSCRIPTION_ID and optional RESOURCE_GROUP.
+
+SUBSCRIPTION_ID="${SUBSCRIPTION_ID:-}"
+RESOURCE_GROUP="${RESOURCE_GROUP:-}"
+
+if [ -z "$SUBSCRIPTION_ID" ]; then
+  echo "Set SUBSCRIPTION_ID"
+  exit 1
+fi
+
+az account set --subscription "$SUBSCRIPTION_ID"
+
+# List assignments at subscription scope
+echo "=== Subscription policy assignments ==="
+az policy assignment list --subscription "$SUBSCRIPTION_ID" --output table
+
+if [ -n "$RESOURCE_GROUP" ]; then
+  echo "=== Resource group policy assignments ==="
+  az policy assignment list --resource-group "$RESOURCE_GROUP" --output table
+fi
+
+# List built-in definitions (sample: tag-related)
+echo "=== Built-in policies (tag related) ==="
+az policy definition list --filter "category eq 'Tags'" --output table
