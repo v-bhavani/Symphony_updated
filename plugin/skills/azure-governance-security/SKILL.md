@@ -46,6 +46,7 @@ Enable agents to inspect Azure Policy assignments and definitions (read-only) an
 | `get_policy_assignment` | Get a single policy assignment by ID. |
 | `list_policy_definitions` | List policy definitions (built-in or custom). |
 | `assign_policy` | Assign a policy to a scope (dry_run supported). |
+| `list_non_compliant_policies` | Summarize non-compliant policies for a subscription using Policy Insights. |
 
 ## Using associated scripts
 

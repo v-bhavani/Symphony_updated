@@ -1,0 +1,247 @@
+# Symphony Azure MCP Server — REST API calls
+# Use with REST Client (VS Code/Cursor) or copy curl commands from REST-API.md
+# Default: server at http://localhost:8000
+
+@baseUrl = http://localhost:8000
+@token = your-secret-token
+
+###############################################################################
+# Health & Chat
+###############################################################################
+
+### Health check
+GET {{baseUrl}}/health
+
+### Chat (simple query → tools summary)
+POST {{baseUrl}}/chat
+Content-Type: application/json
+
+{
+  "query": "What Azure subscriptions do I have?"
+}
+
+### Azure AI proxy (token-protected, forwards to /chat)
+POST {{baseUrl}}/api/ai/azure
+Content-Type: application/json
+x-api-token: {{token}}
+
+{
+  "query": "List my resource groups"
+}
+
+###############################################################################
+# MCP JSON-RPC — tools/list
+###############################################################################
+
+### List all tools
+POST {{baseUrl}}/mcp
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/list",
+  "params": {}
+}
+
+###############################################################################
+# MCP JSON-RPC — tools/call (replace SUBSCRIPTION_ID etc. with real values)
+###############################################################################
+
+### list_subscriptions
+POST {{baseUrl}}/mcp
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/call",
+  "params": {
+    "name": "list_subscriptions",
+    "arguments": {}
+  }
+}
+
+### list_resource_groups
+POST {{baseUrl}}/mcp
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": {
+    "name": "list_resource_groups",
+    "arguments": {
+      "subscription_id": "SUBSCRIPTION_ID"
+    }
+  }
+}
+
+### list_resources
+POST {{baseUrl}}/mcp
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": 4,
+  "method": "tools/call",
+  "params": {
+    "name": "list_resources",
+    "arguments": {
+      "subscription_id": "SUBSCRIPTION_ID",
+      "resource_group": "my-rg",
+      "filter_by_tag_key": "env",
+      "filter_by_tag_value": "prod"
+    }
+  }
+}
+
+### get_resource
+POST {{baseUrl}}/mcp
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": 5,
+  "method": "tools/call",
+  "params": {
+    "name": "get_resource",
+    "arguments": {
+      "subscription_id": "SUBSCRIPTION_ID",
+      "resource_id": "/subscriptions/SUBSCRIPTION_ID/resourceGroups/my-rg/providers/Microsoft.Storage/storageAccounts/mystorage"
+    }
+  }
+}
+
+### get_cost_by_tag
+POST {{baseUrl}}/mcp
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": 6,
+  "method": "tools/call",
+  "params": {
+    "name": "get_cost_by_tag",
+    "arguments": {
+      "subscription_id": "SUBSCRIPTION_ID",
+      "tag_key": "env",
+      "tag_value": "prod",
+      "timeframe": "Last30Days"
+    }
+  }
+}
+
+### create_resource_group (dry_run: true by default)
+POST {{baseUrl}}/mcp
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "method": "tools/call",
+  "params": {
+    "name": "create_resource_group",
+    "arguments": {
+      "subscription_id": "SUBSCRIPTION_ID",
+      "name": "my-new-rg",
+      "location": "eastus",
+      "dry_run": true,
+      "tags": { "env": "dev" }
+    }
+  }
+}
+
+### deploy_bicep (dry_run: true by default)
+POST {{baseUrl}}/mcp
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": 8,
+  "method": "tools/call",
+  "params": {
+    "name": "deploy_bicep",
+    "arguments": {
+      "subscription_id": "SUBSCRIPTION_ID",
+      "resource_group": "my-rg",
+      "template_uri_or_path": "https://example.com/main.bicep",
+      "dry_run": true,
+      "parameters": {}
+    }
+  }
+}
+
+### list_policy_assignments
+POST {{baseUrl}}/mcp
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": 9,
+  "method": "tools/call",
+  "params": {
+    "name": "list_policy_assignments",
+    "arguments": {
+      "subscription_id": "SUBSCRIPTION_ID",
+      "resource_group": "my-rg"
+    }
+  }
+}
+
+### get_policy_assignment
+POST {{baseUrl}}/mcp
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": 10,
+  "method": "tools/call",
+  "params": {
+    "name": "get_policy_assignment",
+    "arguments": {
+      "subscription_id": "SUBSCRIPTION_ID",
+      "assignment_id": "/subscriptions/SUBSCRIPTION_ID/providers/Microsoft.Authorization/policyAssignments/ASSIGNMENT_NAME"
+    }
+  }
+}
+
+### list_policy_definitions
+POST {{baseUrl}}/mcp
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": 11,
+  "method": "tools/call",
+  "params": {
+    "name": "list_policy_definitions",
+    "arguments": {
+      "subscription_id": "SUBSCRIPTION_ID",
+      "filter_category": "Compute"
+    }
+  }
+}
+
+### assign_policy (dry_run: true by default)
+POST {{baseUrl}}/mcp
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": 12,
+  "method": "tools/call",
+  "params": {
+    "name": "assign_policy",
+    "arguments": {
+      "subscription_id": "SUBSCRIPTION_ID",
+      "scope": "/subscriptions/SUBSCRIPTION_ID",
+      "policy_definition_id": "/providers/Microsoft.Authorization/policyDefinitions/POLICY_DEF_ID",
+      "assignment_name": "my-assignment",
+      "display_name": "My policy assignment",
+      "dry_run": true,
+      "parameters": {}
+    }
+  }
+}

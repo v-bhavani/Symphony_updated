@@ -42,7 +42,13 @@ Enable agents to answer cost and spend questions using Azure Cost Management: qu
 | Tool | Purpose |
 |------|---------|
 | `get_cost_by_tag` | Get cost for a scope filtered by tag key/value and timeframe. |
-| `list_cost` | List cost for subscription (or RG) for a timeframe (optional tag filter). |
+| `list_cost` | List cost for subscription (or RG) for a timeframe (with aggregation, breakdown, and top-N support). |
+| `list_unattached_disks` | Find managed disks not attached to any VM (optimization opportunity). |
+| `list_unused_public_ips` | Find public IP addresses that are not in use. |
+| `list_unused_nsg` | Find Network Security Groups that are not associated with any NIC or subnet. |
+| `list_old_snapshots` | Find old VM snapshots that may be safe to delete. |
+| `list_idle_vms` | Find virtual machines that appear idle (deallocated or stopped). |
+| `get_azure_advisor_recommendations` | Get Azure Advisor recommendations (Cost, Security, Reliability). |
 
 ## Using associated scripts
 
